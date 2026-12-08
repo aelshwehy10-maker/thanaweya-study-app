@@ -1,0 +1,61 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download project source
+        run: |
+          curl -L -o project.zip https://github.com/aelshwehy10-maker/thanaweya-study-app/releases/download/source/thanaweya-project.zip
+          unzip -q project.zip
+          ls
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Rename APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk thanaweya-study-app.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: thanaweya-study-app
+          path: thanaweya-study-app.apk
+
+      - name: Publish release v2.0.3
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.3
+          name: النسخة 2.0.3 — تصميم OLED Aurora Glass
+          body: |
+            تطبيق مذاكرة ثانوية عامة بنسخته الجديدة كليًا: 172 سؤال فيزياء من امتحانات مصر 2021-2026، تشخيص ذكي بيقولك ليه غلطت وتراجع ايه، جدول مذاكرة أسبوعي، وتقرير مستوى.
+          files: thanaweya-study-app.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
