@@ -36,6 +36,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
       - name: Build release APK
         run: flutter build apk --release
 
@@ -48,14 +51,15 @@ jobs:
           name: thanaweya-study-app
           path: thanaweya-study-app.apk
 
-      - name: Publish release v2.0.3
+      - name: Publish release v2.0.4
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.3
-          name: النسخة 2.0.3 — تصميم OLED Aurora Glass
+          tag_name: v2.0.4
+          name: النسخة 2.0.4 — إصلاحات تجربة الاستخدام
           body: |
-            تطبيق مذاكرة ثانوية عامة بنسخته الجديدة كليًا: 172 سؤال فيزياء من امتحانات مصر 2021-2026، تشخيص ذكي بيقولك ليه غلطت وتراجع ايه، جدول مذاكرة أسبوعي، وتقرير مستوى.
+            إصلاحات من مراجعة UX كاملة: تراجع عن حذف المهام، أسماء لقارئ الشاشة، تباين أوضح، احترام تقليل الحركة، ورقة تشخيص قابلة للتمرير، أزرار معطلة واضحة، أسماء أيام كاملة، أهداف لمس أكبر، وحفظ هدف النسبة فعليًا.
           files: thanaweya-study-app.apk
-          make_latest: true
+          make_latest: false
+          prerelease: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
